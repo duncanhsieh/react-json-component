@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import type { JsonComponentOptions, TemplateNode } from './types'
+import type { JsonComponentOptions, NextJsonComponentOptions, TemplateNode } from './types'
 
 const primitiveSchema = z.union([z.string(), z.number(), z.boolean(), z.null()])
 
@@ -38,6 +38,14 @@ export const jsonComponentOptionsSchema: z.ZodType<JsonComponentOptions> = z.obj
   contexts: z.record(z.string(), z.any()).optional(),
 })
 
+export const nextJsonComponentOptionsSchema: z.ZodType<NextJsonComponentOptions> = z
+  .object({
+    components: z.record(z.string(), z.any()).optional(),
+  })
+  .strict()
+
 export const validateTemplateNode = (input: unknown) => templateNodeSchema.safeParse(input)
 
 export const validateJsonComponentOptions = (input: unknown) => jsonComponentOptionsSchema.safeParse(input)
+
+export const validateNextJsonComponentOptions = (input: unknown) => nextJsonComponentOptionsSchema.safeParse(input)

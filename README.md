@@ -12,6 +12,8 @@ JSON 驅動的 React 19 動態組件引擎，目標是把 CMS 或低代碼平台
   - `function`（直接傳入）
 - lifecycle：`onMount` 可回傳 cleanup function（於 unmount 執行）
 - React 19 `useTransition` 整合：scope 注入 `startTransition`，模板可讀 `{{isPending}}`
+- Next.js SSR 模式：`NextJsonComponent`（無 actions / contexts）
+- 直接輸出 HTML：`renderNextJsonComponentToHtml(...)`
 - JSON 指令：`$if`, `$each`, `$key`, `$as`
 - JSX / JSON 雙向轉換：`jsxToJson`, `jsonToJsx`
 - Zod runtime schema 驗證（template / options）
@@ -38,6 +40,7 @@ npm run dev
 src/
   lib/
     JsonComponent.tsx        # 核心工廠
+    NextJsonComponent.tsx    # Next SSR 專用工廠 + HTML 輸出 helper
     renderNode.ts            # JSON AST 遞迴渲染 + 指令處理
     resolveBinding.ts        # {{...}} 綁定解析
     compileActions.ts        # actions 編譯/包裝
@@ -75,6 +78,54 @@ type ActionHandler = (scope: {
   contexts: Record<string, unknown>
   startTransition?: (callback: () => void) => void
 }) => unknown | Promise<unknown>
+```
+
+---
+
+## `NextJsonComponent` API（SSR 模式）
+
+```ts
+const SsrComponent = NextJsonComponent(templateJson, options)
+```
+
+### `options`
+
+- `components?: Record<string, React.ElementType>`
+
+> `NextJsonComponent` 為嚴格 SSR 模式，不支援 `actions` / `contexts`。
+
+### 直接輸出 HTML
+
+```ts
+import { renderNextJsonComponentToHtml } from '@/lib'
+
+const html = renderNextJsonComponentToHtml(
+  {
+    type: 'article',
+    props: { className: 'card' },
+    children: ['Hello {{props.name}}']
+  },
+  { name: 'Next SSR' }
+)
+
+// <article class="card">Hello Next SSR</article>
+```
+
+### Next.js（App Router）範例
+
+```ts
+// app/page.tsx (Server Component)
+import { renderNextJsonComponentToHtml } from 'json-component'
+
+const template = {
+  type: 'main',
+  children: [{ type: 'h1', children: ['{{props.title}}'] }],
+}
+
+export default async function Page() {
+  const html = renderNextJsonComponentToHtml(template, { title: 'SSR Page' })
+  return <div dangerouslySetInnerHTML={{ __html: html }} />
+}
 ```
 
 ---
@@ -140,6 +191,7 @@ npm run build      # 產生型別 + library bundle
 - `renderNode.test.tsx`：slot、事件保護、`$if/$each` 指令
 - `jsxJsonConverter.test.ts`：雙向 roundtrip（含條件、迴圈、fragment、複合 key）
 - `JsonComponent.test.tsx`：整體整合（context、lifecycle、transitions、headlessui）
+- `NextJsonComponent.test.tsx`：SSR 模式渲染、slot、component mapping、HTML 字串輸出
 - `schema.test.ts`：Zod 規則
 
 ---

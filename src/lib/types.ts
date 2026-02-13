@@ -53,6 +53,10 @@ export interface JsonComponentOptions {
   contexts?: Record<string, React.Context<any>>
 }
 
+export interface NextJsonComponentOptions {
+  components?: Record<string, React.ElementType>
+}
+
 export interface Bindings {
   state: Record<string, unknown>
   props: Record<string, unknown>

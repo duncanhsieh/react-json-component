@@ -13,7 +13,7 @@ export default defineConfig({
       formats: ['es', 'cjs'],
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'zustand'],
+      external: ['react', 'react-dom', 'react-dom/server', 'zustand'],
     },
   },
   test: {
